@@ -246,27 +246,9 @@ window.RISE_SEARCH_INDEX = [
     "text": ""
   },
   {
-    "title": "Laboratory Introduction",
-    "pageTitle": "About the Lab",
-    "url": "Lab.html#about-lab",
-    "text": "To be added: Laboratory profile [TODO: Laboratory or group name, affiliated institution, research areas, and a 150–300 word introduction] Laboratory name[TODO: Official English name of the laboratory] Affiliation[TODO: Department, institute, university, and optional address] Principal investigator[TODO: Principal investigator name and title] Lab homepage[TODO: Laboratory or group website URL]"
-  },
-  {
     "title": "Contact",
     "pageTitle": "About the Lab",
     "url": "Lab.html#contact",
-    "text": "If you encounter a bug when using RISE, have questions about input formats or parameters, or wish to discuss collaborations, please reach out through the channels below. GitHub repository: https://github.com/zzbonline2019/RISE Bug reports and questions (Issues): https://github.com/zzbonline2019/RISE/issues. When opening an issue, please include your data type (WGS or SNP array, panel name), Python, PyTorch, and mamba-ssm versions, the full error log, and the exact command you ran. Email: [TODO: Contact email address(es); standard @ format or name AT domain format is fine] Other collaboration contacts: [TODO: Optional additional collaboration contact information]"
-  },
-  {
-    "title": "Authors and Acknowledgments",
-    "pageTitle": "About the Lab",
-    "url": "Lab.html#authors-acknowledgments",
-    "text": "Authors and affiliations: [TODO: Full author list, affiliation numbering, and corresponding author(s)] Funding and acknowledgments: [TODO: Grant numbers and funding agencies, or people/institutions to acknowledge (can be removed if not needed)]"
-  },
-  {
-    "title": "License",
-    "pageTitle": "About the Lab",
-    "url": "Lab.html#license",
-    "text": "License for code and model weights: [TODO: Software license (such as MIT or GPL-3.0) and terms for model weights or data usage]"
+    "text": "If you encounter a bug when using RISE, have questions about input formats or parameters, or wish to discuss collaborations, please reach out through the channels below. GitHub repository: https://github.com/zzbonline2019/RISE Bug reports and questions (Issues): https://github.com/zzbonline2019/RISE/issues. When opening an issue, please include your data type (WGS or SNP array, panel name), Python, PyTorch, and mamba-ssm versions, the full error log, and the exact command you ran."
   }
 ];

@@ -246,27 +246,9 @@ window.RISE_SEARCH_INDEX = [
     "text": ""
   },
   {
-    "title": "实验室简介",
-    "pageTitle": "实验室简介与联系方式",
-    "url": "Lab.html#about-lab",
-    "text": "待补充：实验室简介正文 【待补充：实验室或课题组名称、所属高校或研究机构、主要研究方向，以及一段 150–300 字的实验室介绍】 实验室名称【待补充：实验室中文名称（及英文名称）】 所属单位【待补充：学院、研究所或大学名称及地址（可选）】 负责人【待补充：负责人姓名与职称】 课题组主页【待补充：实验室官网或课题组主页链接】"
-  },
-  {
     "title": "联系方式",
     "pageTitle": "实验室简介与联系方式",
     "url": "Lab.html#contact",
-    "text": "如果您在使用 RISE 时遇到程序错误、对输入格式或参数有疑问，或有合作与数据使用方面的问题，欢迎通过以下方式联系我们。 GitHub 仓库主页：https://github.com/zzbonline2019/RISE 问题与缺陷反馈（Issues）：https://github.com/zzbonline2019/RISE/issues。提交问题时建议附上：数据类型（全基因组测序或芯片、SNP 面板）、Python、PyTorch 与 mamba-ssm 版本、完整报错日志以及运行的命令。 电子邮件联系：【待补充：联系人邮箱列表（可提供 1–2 个邮箱；如需防爬虫可写成 AT 分隔格式）】 其他合作联系方式：【待补充：其他合作联系方式（可选）】"
-  },
-  {
-    "title": "作者与致谢",
-    "pageTitle": "实验室简介与联系方式",
-    "url": "Lab.html#authors-acknowledgments",
-    "text": "论文作者与署名单位：【待补充：论文完整作者列表、单位编号对应关系及通讯作者标注】 致谢与基金资助：【待补充：基金项目名称与编号、感谢人员或机构（若没有可注明后删除本段）】"
-  },
-  {
-    "title": "开源许可",
-    "pageTitle": "实验室简介与联系方式",
-    "url": "Lab.html#license",
-    "text": "代码与模型权重的开源许可协议：【待补充：代码开源许可证（如 MIT、GPL-3.0）与模型权重或数据的使用条款】"
+    "text": "如果您在使用 RISE 时遇到程序错误、对输入格式或参数有疑问，或有合作与数据使用方面的问题，欢迎通过以下方式联系我们。 GitHub 仓库主页：https://github.com/zzbonline2019/RISE 问题与缺陷反馈（Issues）：https://github.com/zzbonline2019/RISE/issues。提交问题时建议附上：数据类型（全基因组测序或芯片、SNP 面板）、Python、PyTorch 与 mamba-ssm 版本、完整报错日志以及运行的命令。"
   }
 ];

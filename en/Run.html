@@ -67,23 +67,20 @@
 <section id="run">
 <h1>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h1>
 <p>This page explains how to run relatedness prediction with RISE. After pip installation, use <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> from <strong>any directory</strong>; relative paths such as <code class="docutils literal notranslate"><span class="pre">./my_data</span></code> and <code class="docutils literal notranslate"><span class="pre">./predictions.csv</span></code> are resolved against the current working directory. Without pip installation, run from the repository root by replacing <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> with <code class="docutils literal notranslate"><span class="pre">python inference/predict.py</span></code> and <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code> with <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py</span></code>.</p>
-
 <section id="pre-trained-weights">
 <h2>Pre-trained Weights<a class="headerlink" href="#pre-trained-weights" title="Link to this heading"></a></h2>
 <p>The released weights file is <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code>, bundled inside the package at <code class="docutils literal notranslate"><span class="pre">rise_ibd/weights/RISE.pth</span></code> (source repository path: <a class="reference external" href="https://github.com/zzbonline2019/RISE/blob/v0.1.1/src/rise_ibd/weights/RISE.pth">src/rise_ibd/weights/RISE.pth</a>). It is a <strong>bare <code class="docutils literal notranslate"><span class="pre">state_dict</span></code></strong> (a mapping from parameter names to tensors), loaded with <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> and <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code>. When <code class="docutils literal notranslate"><span class="pre">--weights</span></code> is not given, <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> automatically loads this bundled weight file from any working directory.</p>
 <p>SHA-256 checksum: <code class="docutils literal notranslate"><span class="pre">7e7a7a54da54d465fa0f27ce66c3a2e2d82557618674caddf1871adf529a7cfd</span></code>. Pass <code class="docutils literal notranslate"><span class="pre">--weights PATH</span></code> to use different weights instead of the bundled file.</p>
 <div class="admonition warning"><p class="admonition-title">Checkpoint format mismatch</p><p><code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> does not unwrap full training checkpoints produced by the training script (<code class="docutils literal notranslate"><span class="pre">train/train.py</span></code>). To load your own <code class="docutils literal notranslate"><span class="pre">checkpoint_best.pth.tar</span></code>, first extract its <code class="docutils literal notranslate"><span class="pre">model_state_dict</span></code> into a bare <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> file with the snippet below, then pass it via <code class="docutils literal notranslate"><span class="pre">--weights</span></code>:</p><div class="highlight-python notranslate"><div class="highlight"><pre>import torch
-ckpt = torch.load(&#x27;checkpoints/rise/checkpoint_best.pth.tar&#x27;, map_location=&#x27;cpu&#x27;, weights_only=False)
-torch.save(ckpt[&#x27;model_state_dict&#x27;], &#x27;my_weights.pth&#x27;)
+ckpt = torch.load('checkpoints/rise/checkpoint_best.pth.tar', map_location='cpu', weights_only=False)
+torch.save(ckpt['model_state_dict'], 'my_weights.pth')
 </pre></div></div><p>Then specify the file with <code class="docutils literal notranslate"><span class="pre">--weights my_weights.pth</span></code>. Also, the inference command builds the model with default structural settings (9 classes, channel width 256, etc.); custom structural dimensions used during training require matching adjustments in model construction.</p></div>
 </section>
-
 <section id="bash-run">
 <h2>Running via Bash<a class="headerlink" href="#bash-run" title="Link to this heading"></a></h2>
 <p><strong>Step 1: Convert VCF + genetic map to HDF5 (once)</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf in.vcf.gz --map genetic_map.txt --out my_data
 </pre></div></div>
-
 <p><strong>Step 2: Run inference</strong>. The three pair-selection flags <code class="docutils literal notranslate"><span class="pre">--pair</span></code>, <code class="docutils literal notranslate"><span class="pre">--pairs</span></code>, and <code class="docutils literal notranslate"><span class="pre">--all</span></code> are mutually exclusive, and exactly one is required:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre># Mode A: read multiple sample pairs from a file
 rise-infer --data my_data --pairs pairs.txt
@@ -97,7 +94,6 @@ rise-infer --data my_data --all --out predictions.csv
 # Common optional flags: larger GPU batch size, explicit device, and per-bin IBD posterior export
 rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense-out ibd_post/
 </pre></div></div>
-
 <p>Full parameter reference (names and defaults match the inference module):</p>
 <div class="wy-table-responsive">
 <table class="docutils align-default">
@@ -120,7 +116,6 @@ rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense
 <li><p>Progress is printed during execution and the output CSV path is printed at the end. When <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code> is set, the posterior export directory is printed as well.</p></li>
 </ul>
 </section>
-
 <section id="python-run">
 <h2>Running via Python<a class="headerlink" href="#python-run" title="Link to this heading"></a></h2>
 <p>After pip installation, you can also construct and load the model directly in your own Python code; weights are bundled with the package:</p>
@@ -130,12 +125,11 @@ import rise_ibd
 from rise_ibd import create_ibs_mamba_model
 
 model = create_ibs_mamba_model()
-weights_path = Path(rise_ibd.__file__).resolve().parent / &quot;weights&quot; / &quot;RISE.pth&quot;
-model.load_state_dict(torch.load(weights_path, map_location=&quot;cpu&quot;, weights_only=True))
+weights_path = Path(rise_ibd.__file__).resolve().parent / "weights" / "RISE.pth"
+model.load_state_dict(torch.load(weights_path, map_location="cpu", weights_only=True))
 model.eval()
 </pre></div></div>
 </section>
-
 <section id="runtime-resources">
 <h2>Batching and Memory<a class="headerlink" href="#runtime-resources" title="Link to this heading"></a></h2>
 <p>With <code class="docutils literal notranslate"><span class="pre">--all</span></code>, the number of pairs grows as <code class="docutils literal notranslate"><span class="pre">n(n-1)/2</span></code> — for example, 1,000 samples yield about 500,000 pairs. All result rows are collected in memory and written once at the end, so split very large cohorts into batches of pair lists. When GPU memory allows, increase <code class="docutils literal notranslate"><span class="pre">--batch-size</span></code> to improve throughput; reference peak GPU memory on a 12 GB consumer GPU is about 1.26 GiB (near small-batch settings; larger batches increase memory use accordingly).</p>
@@ -152,7 +146,7 @@ model.eval()
             </div>
             <hr />
             <div role="contentinfo">
-              <p>&copy; Copyright 2026, <span class="todo-inline">[TODO: copyright holder or laboratory name]</span>.
+              <p>&copy; Copyright 2026, RISE.
                 <span class="commit">Revision <code>draft</code>.</span>
               </p>
             </div>

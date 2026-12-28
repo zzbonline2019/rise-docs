@@ -67,7 +67,6 @@
 <section id="input-preparation">
 <h1>数据预处理<a class="headerlink" href="#input-preparation" title="链接到本小节标题"></a></h1>
 <p>数据预处理把填充后的 VCF 转换为 RISE 判级与 IBD 轨迹推断所需的 22 个 HDF5 文件，适合使用 GLIMPSE2 填充结果的低覆盖全基因组测序用户以及高密度 SNP 芯片用户。</p>
-
 <section id="vcf-requirements">
 <h2>推理数据<a class="headerlink" href="#vcf-requirements" title="链接到本小节标题"></a></h2>
 <p>RISE 优先使用 VCF 中的三个基因型概率 GP 字段，建议使用 <a class="reference external" href="https://odelaneau.github.io/GLIMPSE/">GLIMPSE2</a> 按官方教程说明逐条染色体对低覆盖数据进行填充。VCF 只有二倍体 GT 字段时也可以直接转换，程序会把识别的二倍体 GT 转为独热概率并打印提示；硬基因型不含位点不确定性信息，在低覆盖数据上的分类性能会相应下降。未识别的 GT 写法和缺失子字段统一编码为 <code class="docutils literal notranslate"><span class="pre">[1/3, 1/3, 1/3]</span></code> 并保留在数据中。GP 必须恰好包含 3 个有限非负数值，程序不会把 GP 重新归一化为和等于 1。</p>
@@ -83,7 +82,6 @@ bcftools concat -f vcf_list.txt -Oz -o merged22.vcf.gz
 bcftools index -t -f merged22.vcf.gz
 </pre></div></div>
 </section>
-
 <section id="genetic-map-requirements">
 <h2>遗传图谱准备<a class="headerlink" href="#genetic-map-requirements" title="链接到本小节标题"></a></h2>
 <p>转换必须通过 <code class="docutils literal notranslate"><span class="pre">--map</span></code> 提供一个<strong>三列</strong>遗传图谱文件，格式为 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code>（染色体、物理位置 bp、累积遗传距离 cM）。程序本身不附带默认遗传图；图谱坐标版本必须与 VCF 一致，RISE 基准使用 GRCh37 HapMap Phase II 图谱。有表头时按列名识别，无表头时严格按 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code> 顺序解析。物理位置超出图谱范围的位点取最近端点值，写入 HDF5 时遗传距离会转为 Morgans。</p>
@@ -91,11 +89,10 @@ bcftools index -t -f merged22.vcf.gz
 <div class="highlight-bash notranslate"><div class="highlight"><pre>wget -O genetic_map_HapMapII_GRCh37.tar.gz https://ftp.ncbi.nlm.nih.gov/hapmap/recombination/2011-01_phaseII_B37/genetic_map_HapMapII_GRCh37.tar.gz
 tar -xzf genetic_map_HapMapII_GRCh37.tar.gz
 for c in $(seq 1 22); do
-    awk -v c=&quot;$c&quot; &#x27;NR &gt; 1 &amp;&amp; NF &gt;= 4 { print c, $2, $4 }&#x27; &quot;genetic_map_GRCh37_chr${c}.txt&quot;
+    awk -v c="$c" 'NR &gt; 1 &amp;&amp; NF &gt;= 4 { print c, $2, $4 }' "genetic_map_GRCh37_chr${c}.txt"
 done &gt; genetic_map_hapmap2_3col.txt
 </pre></div></div>
 </section>
-
 <section id="conversion-command">
 <h2>标准转换命令<a class="headerlink" href="#conversion-command" title="链接到本小节标题"></a></h2>
 <p>pip 安装后在任意目录执行转换（未 pip 安装时，在仓库根目录用 <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py convert ...</span></code> 替代 <code class="docutils literal notranslate"><span class="pre">rise-prepare convert ...</span></code>）：</p>
@@ -113,7 +110,6 @@ done &gt; genetic_map_hapmap2_3col.txt
 </table>
 </div>
 </section>
-
 <section id="training-prep">
 <h2>训练数据<a class="headerlink" href="#training-prep" title="链接到本小节标题"></a></h2>
 <p>训练使用 17 套数据版本，它们按三条路线生成而不是全部经过填充：ori-1240k 直接从模拟 VCF 提取 1240K 双等位位点；RS1、RS2 及 E5 错误版本由全基因组模拟 HDF5 抽样加错后直接写成 HDF5；只有 12 套低覆盖 LC 数据经过 reads 模拟、ATLAS 似然估计和 GLIMPSE2 填充后转为 HDF5。完整模拟流程与脚本见 <a class="reference internal" href="Training_Data.html">训练数据准备</a> 一章。</p>
@@ -131,7 +127,7 @@ done &gt; genetic_map_hapmap2_3col.txt
             </div>
             <hr />
             <div role="contentinfo">
-              <p>&copy; Copyright 2026, <span class="todo-inline">【待补充：版权主体或实验室名称】</span>.
+              <p>&copy; Copyright 2026, RISE.
                 <span class="commit">Revision <code>draft</code>.</span>
               </p>
             </div>
