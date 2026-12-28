@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>输出 &mdash; RISE 文档</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" type="text/css" href="../assets/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/theme.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/custom.css" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side" aria-label="主导航">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            RISE
+          </a>
+          <div class="version">
+            latest
+          </div>
+          <div role="search">
+            <form class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+          <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">训练数据准备</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation">
+        <button type="button" class="fa fa-bars mobile-nav-toggle" data-toggle="wy-nav-top" aria-label="打开或关闭导航菜单" aria-expanded="false"></button>
+        <a href="index.html">RISE</a>
+        <a class="mobile-lang-link" href="../Output.html">English</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Breadcrumbs">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="首页"></a></li>
+              <li class="breadcrumb-item active">输出</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="https://github.com/zzbonline2019/RISE" class="fa fa-github" title="前往 GitHub 仓库"> Edit on GitHub</a>
+              </li>
+              <li class="wy-breadcrumbs-aside lang-aside">
+                <a class="lang-switch-link" href="../Output.html">English</a>
+              </li>
+            </ul>
+            <hr />
+          </div>
+
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              <section id="output">
+<h1>输出<a class="headerlink" href="#output" title="链接到本小节标题"></a></h1>
+<p>RISE 的输出覆盖三类信息：IBD 片段及后验、九类亲缘关系分类结果，以及模型原始 logits 分数。其中分类 CSV 由 <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>（或兼容脚本）直接写出；IBD 后验由 <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code> 导出为 NPZ；logits 可通过 Python 前向计算直接获取。</p>
+<section id="ibd-output">
+<h2>IBD 后验与片段<a class="headerlink" href="#ibd-output" title="链接到本小节标题"></a></h2>
+<p><strong>1. 逐 bin IBD 后验（命令行导出）</strong>：加上 <code class="docutils literal notranslate"><span class="pre">--dense-out ibd_post/</span></code> 后，推理程序为每个样本对写出一个压缩 NPZ 文件，命名为 <code class="docutils literal notranslate"><span class="pre">&lt;样本1&gt;__&lt;样本2&gt;.npz</span></code>（中间是两个下划线），存放在指定目录中。</p>
+<p>每个 NPZ 包含 1–22 号染色体的键（下表中 <code class="docutils literal notranslate"><span class="pre">c</span></code> 取 <code class="docutils literal notranslate"><span class="pre">1</span></code>–<code class="docutils literal notranslate"><span class="pre">22</span></code>）：</p>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">键名</th><th class="head">形状与单位</th><th class="head">含义</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_prob</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c, 3]</span></code></td><td>该染色体每个 bin 的三态后验，通道顺序为 <code class="docutils literal notranslate"><span class="pre">[IBD0, IBD1, IBD2]</span></code></td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_bin_lo_morgan</span></code>、<code class="docutils literal notranslate"><span class="pre">chr{c}_bin_hi_morgan</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c]</span></code>，单位 Morgans</td><td>每个 bin 的起点与终点累积遗传坐标</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_bin_lo_bp</span></code>、<code class="docutils literal notranslate"><span class="pre">chr{c}_bin_hi_bp</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c]</span></code>，单位 bp</td><td>每个 bin 的起点与终点物理坐标；<strong>仅当 HDF5 中存在 <code class="docutils literal notranslate"><span class="pre">positions</span></code> 字段时</strong>才写入</td></tr>
+</tbody>
+</table>
+</div>
+<p>这些 bin 是模型的 1 cM 原生尺度输出，相邻 bin 重叠 1 个位点；分箱宽度按当前染色体标记密度自适应计算（目标 1 cM，无法计算时回退宽度为 128 个位点）。读取示例：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre>import numpy as np
+
+d = np.load("ibd_post/SAMPLE_A__SAMPLE_B.npz")
+prob_chr1 = d["chr1_prob"]                      # 三态后验: [P(IBD0), P(IBD1), P(IBD2)]
+lo_cM = d["chr1_bin_lo_morgan"] * 100.0         # Morgans 转成 cM 便于阅读
+hi_cM = d["chr1_bin_hi_morgan"] * 100.0
+</pre></div></div>
+<section id="ibd-segments">
+<h3>从后验提取 IBD 片段<a class="headerlink" href="#ibd-segments" title="链接到本小节标题"></a></h3>
+<p>推理程序导出的是逐 bin 后验 NPZ 文件。下面的后处理脚本按论文评测口径从后验提取片段：当共享概率 1 减去 IBD0 概率不低于 0.9 时判为共享，按 IBD1 与 IBD2 概率较大者确定片段状态，且只合并连续且状态相同的 bin，再按最小长度过滤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre>import csv
+import os
+import numpy as np
+
+def extract_segments(prob, lo_m, hi_m, threshold=0.9, min_cm=8.0):
+    p_shared = 1.0 - prob[:, 0]
+    state = prob[:, 1:].argmax(axis=1) + 1
+    called = p_shared &gt;= threshold
+    rows, i, n = [], 0, len(called)
+    while i &lt; n:
+        if not called[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 &lt; n and called[j + 1] and state[j + 1] == state[i]:
+            j += 1
+        start_cM, end_cM = float(lo_m[i]) * 100.0, float(hi_m[j]) * 100.0
+        length_cM = end_cM - start_cM
+        if length_cM &gt;= min_cm:
+            rows.append((int(state[i]), start_cM, end_cM, length_cM, float(p_shared[i:j + 1].mean())))
+        i = j + 1
+    return rows
+
+npz_dir = "ibd_post"
+out_csv = "ibd_segments.csv"
+header = ["sample1", "sample2", "ch", "state", "start_cM", "end_cM", "length_cM", "mean_prob"]
+
+with open(out_csv, "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(header)
+    for fn in sorted(os.listdir(npz_dir)):
+        if not fn.endswith(".npz"):
+            continue
+        s1, s2 = fn[:-4].split("__", 1)
+        with np.load(os.path.join(npz_dir, fn)) as z:
+            for c in range(1, 23):
+                for st, a, b, L, mp in extract_segments(
+                    z[f"chr{c}_prob"], z[f"chr{c}_bin_lo_morgan"], z[f"chr{c}_bin_hi_morgan"],
+                    threshold=0.9, min_cm=8.0,
+                ):
+                    label = "IBD1" if st == 1 else "IBD2"
+                    writer.writerow([s1, s2, c, label, f"{a:.4f}", f"{b:.4f}", f"{L:.4f}", f"{mp:.4f}"])
+</pre></div></div><div class="admonition warning"><p class="admonition-title">口径说明</p><p>示例脚本默认阈值 0.9 和最小长度 8 cM 与论文的片段评测口径一致；在论文该口径下，0.5%–5% 分型错误率的片段精确率保持在 0.99 以上，并建议实际使用大于 8 cM 的片段。若自行调低阈值或把不同 IBD 状态合并，结果精确率不再对应上述数值。相邻 bin 共享一个位点，边界重叠可按需在后处理中合并或修剪。</p></div>
+</section>
+</section>
+<section id="classification-output">
+<h2>分类结果（CSV 文件）<a class="headerlink" href="#classification-output" title="链接到本小节标题"></a></h2>
+<p>推理程序默认把分类结果写入当前目录下的 <code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code>（可通过 <code class="docutils literal notranslate"><span class="pre">--out</span></code> 修改路径）。文件为 UTF-8 编码的 CSV，<strong>每个样本对一行</strong>，包含 13 列：</p>
+<div class="highlight-csv notranslate"><div class="highlight"><pre>sample1,sample2,pred_class,pred_label,p_unrelated,p_PO,p_FS,p_2nd,p_3rd,p_4th,p_5th,p_6th,p_7th
+</pre></div></div>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">列名</th><th class="head">含义</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">sample1</span></code>、<code class="docutils literal notranslate"><span class="pre">sample2</span></code></td><td>该样本对两个个体的名称</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">pred_class</span></code></td><td>预测类别编号，整数 0–8（取概率最大者）</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">pred_label</span></code></td><td>预测类别标签字符串（如 <code class="docutils literal notranslate"><span class="pre">PO</span></code>、<code class="docutils literal notranslate"><span class="pre">unrelated</span></code> 等，见下表）</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">p_unrelated</span></code> 至 <code class="docutils literal notranslate"><span class="pre">p_7th</span></code></td><td>九个类别的 softmax 概率，按 0–8 顺序排列，写出时四舍五入保留 4 位小数</td></tr>
+</tbody>
+</table>
+</div>
+<p>类别编号与标签字符串严格对应如下：</p>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">编号</th><th class="head">标签与概率列名</th><th class="head">中文含义</th><th class="head">理论亲缘系数 θ（参考）</th></tr></thead>
+<tbody>
+<tr class="row-even"><td>0</td><td><code class="docutils literal notranslate"><span class="pre">unrelated</span></code> / <code class="docutils literal notranslate"><span class="pre">p_unrelated</span></code></td><td>无亲缘关系</td><td>0</td></tr>
+<tr class="row-odd"><td>1</td><td><code class="docutils literal notranslate"><span class="pre">PO</span></code> / <code class="docutils literal notranslate"><span class="pre">p_PO</span></code></td><td>亲子</td><td>0.25</td></tr>
+<tr class="row-even"><td>2</td><td><code class="docutils literal notranslate"><span class="pre">FS</span></code> / <code class="docutils literal notranslate"><span class="pre">p_FS</span></code></td><td>全同胞</td><td>0.25</td></tr>
+<tr class="row-odd"><td>3</td><td><code class="docutils literal notranslate"><span class="pre">2nd</span></code> / <code class="docutils literal notranslate"><span class="pre">p_2nd</span></code></td><td>二级亲属</td><td>0.125</td></tr>
+<tr class="row-even"><td>4</td><td><code class="docutils literal notranslate"><span class="pre">3rd</span></code> / <code class="docutils literal notranslate"><span class="pre">p_3rd</span></code></td><td>三级亲属</td><td>0.0625</td></tr>
+<tr class="row-odd"><td>5</td><td><code class="docutils literal notranslate"><span class="pre">4th</span></code> / <code class="docutils literal notranslate"><span class="pre">p_4th</span></code></td><td>四级亲属</td><td>0.03125</td></tr>
+<tr class="row-even"><td>6</td><td><code class="docutils literal notranslate"><span class="pre">5th</span></code> / <code class="docutils literal notranslate"><span class="pre">p_5th</span></code></td><td>五级亲属</td><td>0.015625</td></tr>
+<tr class="row-odd"><td>7</td><td><code class="docutils literal notranslate"><span class="pre">6th</span></code> / <code class="docutils literal notranslate"><span class="pre">p_6th</span></code></td><td>六级亲属</td><td>0.0078125</td></tr>
+<tr class="row-even"><td>8</td><td><code class="docutils literal notranslate"><span class="pre">7th</span></code> / <code class="docutils literal notranslate"><span class="pre">p_7th</span></code></td><td>七级亲属</td><td>0.00390625</td></tr>
+</tbody>
+</table>
+</div>
+<p>注意：亲子（类别 1）与全同胞（类别 2）是两个独立输出类别，尽管同属一级亲属；理论 θ 仅用于辅助理解等级含义。由于概率列保留 4 位小数，极端情况下行内概率相加可能与 1 有微小尾差。</p>
+</section>
+<section id="logits-output">
+<h2>原始 logits 分数<a class="headerlink" href="#logits-output" title="链接到本小节标题"></a></h2>
+<p>模型前向返回的第一个值就是原始 logits（softmax 之前的分数），形状为 <code class="docutils literal notranslate"><span class="pre">[B, 9]</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">B</span></code> 为批内样本对数。CSV 中的九个概率列正是由 <code class="docutils literal notranslate"><span class="pre">torch.softmax(logits.float(), dim=-1)</span></code> 计算后再保留 4 位小数得到的。</p>
+<div class="admonition note"><p class="admonition-title">如何获取原始 logits</p><p>当前推理脚本默认只写出概率 CSV（以及可选的后验 NPZ），<strong>没有单独导出 logits 的命令行开关</strong>。如需未四舍五入的原始分数（用于自行校准阈值、温度缩放或复核概率），请使用下面的 Python 代码直接保存。</p></div>
+<div class="highlight-python notranslate"><div class="highlight"><pre>import numpy as np
+import torch
+
+# model：已加载预训练权重并处于评估模式的模型
+# model_input：按模型输入规范准备好的一个批次数据
+model.eval()
+with torch.no_grad():
+    logits = model(model_input)[0].float().cpu().numpy()  # 形状 [B, 9]
+
+np.save("logits.npy", logits)  # 行顺序与输入样本对顺序一致
+
+# 如需自行核对 softmax 概率与预测类别：
+probs = np.exp(logits - logits.max(axis=1, keepdims=True))
+probs /= probs.sum(axis=1, keepdims=True)
+pred_class = probs.argmax(axis=1)
+</pre></div></div>
+</section>
+</section>
+            </div>
+          </div>
+
+          <footer>
+            <div class="rst-footer-buttons" role="navigation" aria-label="翻页导航">
+              <a href="Run.html" class="btn btn-neutral float-left" title="运行" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+              <a href="Training_Data.html" class="btn btn-neutral float-right" title="训练数据准备" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+            </div>
+            <hr />
+            <div role="contentinfo">
+              <p>&copy; Copyright 2026, RISE.
+                <span class="commit">Revision <code>draft</code>.</span>
+              </p>
+            </div>
+            由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用 <a href="https://github.com/readthedocs/sphinx_rtd_theme">Read the Docs 主题</a>。
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wy-body-mask"></div>
+
+  <div class="rst-versions rst-badge" role="navigation" aria-label="Versions">
+    <div class="rst-current-version" role="button" tabindex="0" aria-expanded="false" aria-controls="version-menu-list">
+      <span class="fa fa-book" aria-hidden="true"></span> RISE
+      <span class="fa fa-code-fork" aria-hidden="true"></span> latest
+      <span class="fa fa-caret-down" aria-hidden="true"></span>
+    </div>
+    <div class="rst-other-versions" id="version-menu-list">
+      <dl>
+        <dt>版本</dt>
+        <dd><a href="index.html">latest</a></dd>
+      </dl>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

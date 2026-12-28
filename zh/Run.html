@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>运行 &mdash; RISE 文档</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" type="text/css" href="../assets/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/theme.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/custom.css" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side" aria-label="主导航">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            RISE
+          </a>
+          <div class="version">
+            latest
+          </div>
+          <div role="search">
+            <form class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+          <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">训练数据准备</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation">
+        <button type="button" class="fa fa-bars mobile-nav-toggle" data-toggle="wy-nav-top" aria-label="打开或关闭导航菜单" aria-expanded="false"></button>
+        <a href="index.html">RISE</a>
+        <a class="mobile-lang-link" href="../Run.html">English</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Breadcrumbs">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="首页"></a></li>
+              <li class="breadcrumb-item active">运行</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="https://github.com/zzbonline2019/RISE" class="fa fa-github" title="前往 GitHub 仓库"> Edit on GitHub</a>
+              </li>
+              <li class="wy-breadcrumbs-aside lang-aside">
+                <a class="lang-switch-link" href="../Run.html">English</a>
+              </li>
+            </ul>
+            <hr />
+          </div>
+
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              
+<section id="run">
+<h1>运行<a class="headerlink" href="#run" title="链接到本小节标题"></a></h1>
+<p>本页说明如何使用 RISE 进行预测。pip 安装后可在<strong>任意目录</strong>直接使用 <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>；相对路径（如 <code class="docutils literal notranslate"><span class="pre">./my_data</span></code>、<code class="docutils literal notranslate"><span class="pre">./predictions.csv</span></code>）相对于当前工作目录解析。未 pip 安装时，在仓库根目录可将 <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">python inference/predict.py</span></code>、<code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py</span></code>。</p>
+<section id="pre-trained-weights">
+<h2>预训练权重<a class="headerlink" href="#pre-trained-weights" title="链接到本小节标题"></a></h2>
+<p>发布权重文件为 <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code>，随包内置在 <code class="docutils literal notranslate"><span class="pre">rise_ibd/weights/RISE.pth</span></code>（源码仓库路径：<a class="reference external" href="https://github.com/zzbonline2019/RISE/blob/v0.1.1/src/rise_ibd/weights/RISE.pth">src/rise_ibd/weights/RISE.pth</a>）。它是<strong>裸 state_dict 字典</strong>（参数名到张量的映射），以 <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>、<code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> 加载。不指定 <code class="docutils literal notranslate"><span class="pre">--weights</span></code> 时，<code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> 在任何目录下都会自动加载这份包内权重。</p>
+<p>SHA-256 校验值：<code class="docutils literal notranslate"><span class="pre">7e7a7a54da54d465fa0f27ce66c3a2e2d82557618674caddf1871adf529a7cfd</span></code>。若不使用包内权重，可通过 <code class="docutils literal notranslate"><span class="pre">--weights PATH</span></code> 指定其他权重文件。</p>
+<div class="admonition warning"><p class="admonition-title">权重格式注意事项</p><p><code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> 不会自动解包训练脚本（<code class="docutils literal notranslate"><span class="pre">train/train.py</span></code>）保存的完整 checkpoint。如果你要加载自己训练得到的 <code class="docutils literal notranslate"><span class="pre">checkpoint_best.pth.tar</span></code>，请先用以下代码把其中的 <code class="docutils literal notranslate"><span class="pre">model_state_dict</span></code> 提取成裸 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 文件，再通过 <code class="docutils literal notranslate"><span class="pre">--weights</span></code> 传入：</p><div class="highlight-python notranslate"><div class="highlight"><pre>import torch
+ckpt = torch.load('checkpoints/rise/checkpoint_best.pth.tar', map_location='cpu', weights_only=False)
+torch.save(ckpt['model_state_dict'], 'my_weights.pth')
+</pre></div></div><p>随后使用 <code class="docutils literal notranslate"><span class="pre">--weights my_weights.pth</span></code> 指定该文件。另外，推理命令按默认结构参数（九类、特征通道宽 256 等）构建模型；若训练时修改了结构维度，需要同步调整模型构建参数才能加载。</p></div>
+</section>
+<section id="bash-run">
+<h2>命令行运行<a class="headerlink" href="#bash-run" title="链接到本小节标题"></a></h2>
+<p><strong>第 1 步：VCF 与遗传图谱转换为 HDF5（一次性转换）</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf in.vcf.gz --map genetic_map.txt --out my_data
+</pre></div></div>
+<p><strong>第 2 步：运行推理</strong>。<code class="docutils literal notranslate"><span class="pre">--pair</span></code>、<code class="docutils literal notranslate"><span class="pre">--pairs</span></code>、<code class="docutils literal notranslate"><span class="pre">--all</span></code> 三种指定样本对的方式互斥且必须三选一：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre># 方式 A：从文件读取多对样本
+rise-infer --data my_data --pairs pairs.txt
+
+# 方式 B：指定单对样本
+rise-infer --data my_data --pair SAMPLE_A SAMPLE_B
+
+# 方式 C：全部两两组合（不含自身配对）
+rise-infer --data my_data --all --out predictions.csv
+
+# 组合常用可选参数：增大 GPU 批大小、指定设备、导出逐 bin IBD 后验
+rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense-out ibd_post/
+</pre></div></div>
+<p>完整参数表（参数名与默认值与推理模块一致）：</p>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">参数</th><th class="head">默认值</th><th class="head">说明</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--data DIR</span></code></td><td><code class="docutils literal notranslate"><span class="pre">./my_data</span></code></td><td>HDF5 目录（相对路径相对于当前工作目录解析）</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--weights PATH</span></code></td><td>包内内置 <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code></td><td>模型权重文件，必须是裸 state_dict</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--pairs FILE</span></code></td><td>（三选一，必填其一）</td><td>样本对列表文件，每行两个样本名（空白或逗号分隔）</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--pair A B</span></code></td><td>（三选一）</td><td>只跑指定的单个样本对</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--all</span></code></td><td>（三选一）</td><td>数据集内所有无序样本两两组合（共 <code class="docutils literal notranslate"><span class="pre">n*(n-1)/2</span></code> 对，无自身配对）</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--out PATH</span></code></td><td><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></td><td>输出分类结果 CSV 的路径</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--device</span></code></td><td><code class="docutils literal notranslate"><span class="pre">auto</span></code></td><td>计算设备：<code class="docutils literal notranslate"><span class="pre">auto</span></code>（有 CUDA 用 CUDA，否则用 CPU）、<code class="docutils literal notranslate"><span class="pre">cpu</span></code> 或 <code class="docutils literal notranslate"><span class="pre">cuda</span></code></td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--batch-size N</span></code></td><td><code class="docutils literal notranslate"><span class="pre">1</span></code></td><td>每次前向推理的样本对数量（GPU 上可适当调大；注意参数名为连字符）。同一批内样本来自同一 HDF5 目录，各染色体位点数 <code class="docutils literal notranslate"><span class="pre">L_c</span></code> 相同</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--dense-out DIR</span></code></td><td>空字符串（默认关闭）</td><td>逐 bin IBD 三态后验 NPZ 的导出目录；设置后按样本对逐个导出 NPZ 文件</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>推理会在开始前一次性检查所有请求样本名是否存在，缺失的名字合并报告在 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> 错误中。</p></li>
+<li><p>程序运行期间打印进度信息（已完成对数与总对数），结束后打印结果 CSV 路径；如果设置了 <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code>，还会打印后验导出目录。</p></li>
+</ul>
+</section>
+<section id="python-run">
+<h2>Python 调用<a class="headerlink" href="#python-run" title="链接到本小节标题"></a></h2>
+<p>pip 安装后，也可以在自己的 Python 代码中直接构建并加载模型，权重随包内置：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre>from pathlib import Path
+import torch
+import rise_ibd
+from rise_ibd import create_ibs_mamba_model
+
+model = create_ibs_mamba_model()
+weights_path = Path(rise_ibd.__file__).resolve().parent / "weights" / "RISE.pth"
+model.load_state_dict(torch.load(weights_path, map_location="cpu", weights_only=True))
+model.eval()
+</pre></div></div>
+</section>
+<section id="runtime-resources">
+<h2>批处理与内存占用<a class="headerlink" href="#runtime-resources" title="链接到本小节标题"></a></h2>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">--all</span></code> 时样本对数量按 <code class="docutils literal notranslate"><span class="pre">n(n-1)/2</span></code> 增长，例如 1,000 个样本会生成约 50 万对。程序会把全部结果行收集在内存中、最后一次性写出 CSV，超大群体请考虑分批拆分样本列表。GPU 显存充足时可调大 <code class="docutils literal notranslate"><span class="pre">--batch-size</span></code>；参考 12 GB 消费级显卡实测推理峰值显存约 1.26 GiB（小批量基准附近，增大批大小会相应增加占用）。</p>
+</section>
+</section>
+
+            </div>
+          </div>
+
+          <footer>
+            <div class="rst-footer-buttons" role="navigation" aria-label="翻页导航">
+              <a href="Input_Preparation.html" class="btn btn-neutral float-left" title="数据预处理" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+              <a href="Output.html" class="btn btn-neutral float-right" title="输出" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+            </div>
+            <hr />
+            <div role="contentinfo">
+              <p>&copy; Copyright 2026, RISE.
+                <span class="commit">Revision <code>draft</code>.</span>
+              </p>
+            </div>
+            由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用 <a href="https://github.com/readthedocs/sphinx_rtd_theme">Read the Docs 主题</a>。
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wy-body-mask"></div>
+
+  <div class="rst-versions rst-badge" role="navigation" aria-label="Versions">
+    <div class="rst-current-version" role="button" tabindex="0" aria-expanded="false" aria-controls="version-menu-list">
+      <span class="fa fa-book" aria-hidden="true"></span> RISE
+      <span class="fa fa-code-fork" aria-hidden="true"></span> latest
+      <span class="fa fa-caret-down" aria-hidden="true"></span>
+    </div>
+    <div class="rst-other-versions" id="version-menu-list">
+      <dl>
+        <dt>版本</dt>
+        <dd><a href="index.html">latest</a></dd>
+      </dl>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

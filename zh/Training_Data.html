@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>训练数据准备 &mdash; RISE 文档</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" type="text/css" href="../assets/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/theme.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/custom.css" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side" aria-label="主导航">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            RISE
+          </a>
+          <div class="version">
+            latest
+          </div>
+          <div role="search">
+            <form class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+          <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Training_Data.html">训练数据准备</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation">
+        <button type="button" class="fa fa-bars mobile-nav-toggle" data-toggle="wy-nav-top" aria-label="打开或关闭导航菜单" aria-expanded="false"></button>
+        <a href="index.html">RISE</a>
+        <a class="mobile-lang-link" href="../Training_Data.html">English</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Breadcrumbs">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="首页"></a></li>
+              <li class="breadcrumb-item active">训练数据准备</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="https://github.com/zzbonline2019/RISE" class="fa fa-github" title="前往 GitHub 仓库"> Edit on GitHub</a>
+              </li>
+              <li class="wy-breadcrumbs-aside lang-aside">
+                <a class="lang-switch-link" href="../Training_Data.html">English</a>
+              </li>
+            </ul>
+            <hr />
+          </div>
+
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              <section id="training-data">
+<h1>训练数据准备<a class="headerlink" href="#training-data" title="链接到本小节标题"></a></h1>
+<h2>训练数据准备<a class="headerlink" href="#training-data" title="链接到本小节标题"></a></h2>
+<p>训练数据由<strong>家系模拟、SNP 位点增强与低覆盖测序模拟</strong>构建，使模拟个体同时具有高质量原始版本、重抽与错误增强版本以及多种损伤与深度组合的低覆盖版本，覆盖接近真实样本的数据质量差异。以下脚本已整理并保留原始参数和随机种子，可直接下载。</p>
+<section id="pedigree-sim">
+<h2>1. 家系模拟与亲缘关系真值<a class="headerlink" href="#pedigree-sim" title="链接到本小节标题"></a></h2>
+<p>使用 ped-sim v1.4.5，以千人基因组计划 1000G 中 CHB 与 CHS 亚群的 <strong>208 名汉族个体</strong>作为创始人池，构建五个结构相同的五代家系。每个家系随机抽取 <strong>14 名创始人</strong>，经模拟减数分裂产生 <strong>52 名后代</strong>，模拟时纳入性别特异重组图谱和交换干涉模型。</p>
+<p>两两亲缘关系由模拟家系确定，共得到 <strong>6,630 对有亲缘样本对</strong>，覆盖亲子、全同胞以及二级至七级亲属共八种有亲缘关系。无关样本对通过配对来自不同家系的个体获得，并下采样至同样为 6,630 对，合计 <strong>13,260 对样本</strong>。在模型标签中，0 表示无亲缘关系，1 至 8 对应上述八种有亲缘关系。</p>
+</section>
+<section id="ori-and-rs">
+<h2>2. 原始 1240K 数据与 SNP 位点增强<a class="headerlink" href="#ori-and-rs" title="链接到本小节标题"></a></h2>
+<p>对每个模拟后代提取 1240K 面板覆盖的 <strong>1,100,820 个常染色体双等位 SNP</strong>，构成原始数据集 ori-1240k。此外从全基因组模拟基因型中随机重抽两套 SNP 集合 RS1 与 RS2，并分别生成错误增强版本。</p>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">数据集</th><th class="head">位点数量</th><th class="head">构建方式</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">ori-1240k</span></code></td><td>1,100,820 个双等位 SNP</td><td>提取 1240K 面板位置的双等位 SNP，不添加额外错误</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">RS1</span></code>、<code class="docutils literal notranslate"><span class="pre">RS2</span></code></td><td>各 1,240,000 个 SNP</td><td>按各染色体可用位点比例随机抽取，种子分别为 274 和 411</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">RS1-E5</span></code>、<code class="docutils literal notranslate"><span class="pre">RS2-E5</span></code></td><td>位点同对应的 RS 集合</td><td>引入 5% 单等位基因翻转错误，错误种子基数为 123</td></tr>
+</tbody>
+</table>
+</div>
+<p>ori-1240k 的实际面板位点数与每套 RS 重抽的目标位点数是两个不同数值。<code class="docutils literal notranslate"><span class="pre">pedigree_and_1240k.sh</span></code> 在模拟时不添加额外错误或缺失，保留相位并使用种子 42；<code class="docutils literal notranslate"><span class="pre">RS_augmentation.py</span></code> 直接输出 HDF5 文件并拒绝覆盖已有文件。</p>
+</section>
+<section id="lc-sim">
+<h2>3. 低覆盖测序模拟、处理与填充<a class="headerlink" href="#lc-sim" title="链接到本小节标题"></a></h2>
+<p>使用 NGSNGS v0.9.2.2 模拟双端测序读段，将三种损伤条件与四个测序深度 0.1×、0.5×、1×、2× 组合，每个个体得到 <strong>12 套低覆盖数据集</strong>，随机种子为 42。</p>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">损伤条件</th><th class="head">片段长度参数</th><th class="head">损伤模型参数</th></tr></thead>
+<tbody>
+<tr class="row-even"><td>现代 modern</td><td><code class="docutils literal notranslate"><span class="pre">-l 150</span></code></td><td>无</td></tr>
+<tr class="row-odd"><td>降解 A</td><td><code class="docutils literal notranslate"><span class="pre">-ld norm,80,20</span></code>，均值 80 bp、标准差 20 bp</td><td><code class="docutils literal notranslate"><span class="pre">Illumina,0.01,0.52,0.42,0.0097</span></code></td></tr>
+<tr class="row-even"><td>降解 B</td><td><code class="docutils literal notranslate"><span class="pre">-ld norm,40,10</span></code>，均值 40 bp、标准差 10 bp</td><td><code class="docutils literal notranslate"><span class="pre">Illumina,0.024,0.36,0.68,0.0097</span></code></td></tr>
+</tbody>
+</table>
+</div>
+<p>模拟读段先用 Trimmomatic v0.39 去除接头，再以 BWA-MEM v0.7.19 比对到 GRCh37 参考基因组并用 Picard MarkDuplicates 标记重复；随后去除 MAPQ 低于 20 的读段，用 bamUtil v1.0.14 的 trimBam 修剪末端 8 bp；接着由 ATLAS v2.0.0 以最大似然模式在 1240K 目标位点呼叫基因型并输出含 PL 似然的 VCF；最后用 GLIMPSE2 v2.0.0 基于 1000G Phase 3 参考面板和 GRCh37 遗传图谱完成分块填充与拼接合并，自动对齐染色体命名前缀后提取 1240K 位点。</p>
+</section>
+<section id="dataset-summary-and-code">
+<h2>4. 数据集汇总与脚本下载<a class="headerlink" href="#dataset-summary-and-code" title="链接到本小节标题"></a></h2>
+<p>每个模拟个体对应 <strong>17 套数据集</strong>，包括 ori-1240k 一套、RS 及其 E5 增强集合四套和 12 套低覆盖数据。用于 <strong>13,260 个样本对</strong>训练时，统一转换为模型输入所需的 HDF5 格式。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr class="row-odd"><th class="head">整理后脚本</th><th class="head">对应流程</th><th class="head">输入与主要输出</th></tr></thead><tbody><tr><td><a class="reference download internal" download="" href="../training_data_scripts/pedigree_and_1240k.sh"><code class="docutils literal notranslate"><span class="pre">pedigree_and_1240k.sh</span></code></a></td><td>家系模拟与 ori-1240k 提取</td><td>读入家系定义、重组图谱、干涉参数与创始人 VCF，输出后代列表、后代 VCF 和 ori-1240k VCF</td></tr><tr><td><a class="reference download internal" download="" href="../training_data_scripts/RS_augmentation.py"><code class="docutils literal notranslate"><span class="pre">RS_augmentation.py</span></code></a></td><td>RS1 与 RS2 位点重抽及 E5 增强</td><td>读入全基因组 HDF5，直接输出四组按染色体存储的 HDF5 目录</td></tr><tr><td><a class="reference download internal" download="" href="../training_data_scripts/low_coverage_simulation.sh"><code class="docutils literal notranslate"><span class="pre">low_coverage_simulation.sh</span></code></a></td><td>低覆盖测序 reads 模拟</td><td>读入后代 VCF、GRCh37 参考序列与质量分布文件，每个体输出 12 套双端 FASTQ</td></tr><tr><td><a class="reference download internal" download="" href="../training_data_scripts/low_coverage_process.sh"><code class="docutils literal notranslate"><span class="pre">low_coverage_process.sh</span></code></a></td><td>序列处理与基因型似然估计</td><td>完成去接头、比对、去重复、质量过滤、末端修剪与基因型呼叫，输出含似然的 VCF</td></tr><tr><td><a class="reference download internal" download="" href="../training_data_scripts/low_coverage_imputation.sh"><code class="docutils literal notranslate"><span class="pre">low_coverage_imputation.sh</span></code></a></td><td>基因型填充与 1240K 位点提取</td><td>读入似然 VCF、参考面板与遗传图谱，输出填充后的 1240K VCF</td></tr><tr><td><a class="reference download internal" download="" href="../training_data_scripts/run_all.sh"><code class="docutils literal notranslate"><span class="pre">run_all.sh</span></code></a></td><td>顺序执行全部五步</td><td>前置文件就绪后一键按顺序运行上述五个脚本</td></tr></tbody></table></div>
+<p>输入文件目录树、路径与线程数覆盖方法及运行命令见 <a class="reference download internal" download="" href="../training_data_scripts/README.md">脚本 README</a>。</p>
+<ul class="simple">
+<li><p><strong>第 1 步与第 2 步之间的 HDF5 准备</strong>：第 1 步生成的 <code class="docutils literal notranslate"><span class="pre">sim_sample_descendants.vcf.gz</span></code> 已过滤为双等位 SNP，可用 <code class="docutils literal notranslate"><span class="pre">rise-prepare convert</span></code> 配合三列遗传图转换成第 2 步需要的 <code class="docutils literal notranslate"><span class="pre">./input/sim_sample_WG_h5</span></code> 目录；若检查到重复物理坐标，先按数据预处理页的方法去重。</p></li>
+<li><p><strong>家系数与 .def 文件核对</strong>：<code class="docutils literal notranslate"><span class="pre">pedigree_and_1240k.sh</span></code> 中的样本名正则会选中定义文件里所有第 2–5 代后代。训练所用的 6,630 对有亲缘对来自 5 个家系；若 <code class="docutils literal notranslate"><span class="pre">family_sim.def</span></code> 是 10 个家系模板，产物会包含 10 个家系。请让 def 只定义目标 5 个五代家系，或在后续生成训练配对时只从目标 5 个家系中抽取。</p></li>
+<li><p><strong>五步跑完到启动训练之间的步骤</strong>：脚本直接产出 ori-1240k、LC 填充后的 VCF 以及四组 RS HDF5。启动 <code class="docutils literal notranslate"><span class="pre">rise-train</span></code> 前，还需用 <code class="docutils literal notranslate"><span class="pre">rise-prepare convert</span></code> 把 ori-1240k 和 12 套 LC 的 VCF 分别转换为 HDF5，连同四组 RS HDF5 配成 17 个来源目录；再生成样本对、九类标签以及按需开启的 IBD 区间标签文件，并在 JSON 配置中写好 <code class="docutils literal notranslate"><span class="pre">source_dirs</span></code>、<code class="docutils literal notranslate"><span class="pre">sources</span></code>、<code class="docutils literal notranslate"><span class="pre">micro_batches</span></code> 和标签路径。</p></li>
+<li><p><strong>参数传递范围</strong>：<code class="docutils literal notranslate"><span class="pre">run_all.sh</span></code> 会把命令行位置参数只转发给第 2 步的 <code class="docutils literal notranslate"><span class="pre">RS_augmentation.py</span></code>；其余 shell 步骤请通过环境变量 <code class="docutils literal notranslate"><span class="pre">INPUT_DIR</span></code>、<code class="docutils literal notranslate"><span class="pre">OUTPUT_DIR</span></code>、<code class="docutils literal notranslate"><span class="pre">THREADS</span></code> 等覆盖路径和线程数。</p></li>
+</ul></section>
+</section>
+            </div>
+          </div>
+
+          <footer>
+            <div class="rst-footer-buttons" role="navigation" aria-label="翻页导航">
+              <a href="Output.html" class="btn btn-neutral float-left" title="输出" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+              <a href="FAQ.html" class="btn btn-neutral float-right" title="注意事项 / FAQ" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+            </div>
+            <hr />
+            <div role="contentinfo">
+              <p>&copy; Copyright 2026, RISE.
+                <span class="commit">Revision <code>draft</code>.</span>
+              </p>
+            </div>
+            由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用 <a href="https://github.com/readthedocs/sphinx_rtd_theme">Read the Docs 主题</a>。
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wy-body-mask"></div>
+
+  <div class="rst-versions rst-badge" role="navigation" aria-label="Versions">
+    <div class="rst-current-version" role="button" tabindex="0" aria-expanded="false" aria-controls="version-menu-list">
+      <span class="fa fa-book" aria-hidden="true"></span> RISE
+      <span class="fa fa-code-fork" aria-hidden="true"></span> latest
+      <span class="fa fa-caret-down" aria-hidden="true"></span>
+    </div>
+    <div class="rst-other-versions" id="version-menu-list">
+      <dl>
+        <dt>版本</dt>
+        <dd><a href="index.html">latest</a></dd>
+      </dl>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

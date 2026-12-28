@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据预处理 &mdash; RISE 文档</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" type="text/css" href="../assets/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/theme.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/custom.css" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side" aria-label="主导航">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            RISE
+          </a>
+          <div class="version">
+            latest
+          </div>
+          <div role="search">
+            <form class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="搜索文档" aria-label="搜索文档" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
+          <p class="caption" role="heading"><span class="caption-text">目录</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">训练数据准备</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation">
+        <button type="button" class="fa fa-bars mobile-nav-toggle" data-toggle="wy-nav-top" aria-label="打开或关闭导航菜单" aria-expanded="false"></button>
+        <a href="index.html">RISE</a>
+        <a class="mobile-lang-link" href="../Input_Preparation.html">English</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Breadcrumbs">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="首页"></a></li>
+              <li class="breadcrumb-item active">数据预处理</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="https://github.com/zzbonline2019/RISE" class="fa fa-github" title="前往 GitHub 仓库"> Edit on GitHub</a>
+              </li>
+              <li class="wy-breadcrumbs-aside lang-aside">
+                <a class="lang-switch-link" href="../Input_Preparation.html">English</a>
+              </li>
+            </ul>
+            <hr />
+          </div>
+
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              
+<section id="input-preparation">
+<h1>数据预处理<a class="headerlink" href="#input-preparation" title="链接到本小节标题"></a></h1>
+<p>数据预处理把填充后的 VCF 转换为 RISE 判级与 IBD 轨迹推断所需的 22 个 HDF5 文件，适合使用 GLIMPSE2 填充结果的低覆盖全基因组测序用户以及高密度 SNP 芯片用户。</p>
+<section id="vcf-requirements">
+<h2>推理数据<a class="headerlink" href="#vcf-requirements" title="链接到本小节标题"></a></h2>
+<p>RISE 优先使用 VCF 中的三个基因型概率 GP 字段，建议使用 <a class="reference external" href="https://odelaneau.github.io/GLIMPSE/">GLIMPSE2</a> 按官方教程说明逐条染色体对低覆盖数据进行填充。VCF 只有二倍体 GT 字段时也可以直接转换，程序会把识别的二倍体 GT 转为独热概率并打印提示；硬基因型不含位点不确定性信息，在低覆盖数据上的分类性能会相应下降。未识别的 GT 写法和缺失子字段统一编码为 <code class="docutils literal notranslate"><span class="pre">[1/3, 1/3, 1/3]</span></code> 并保留在数据中。GP 必须恰好包含 3 个有限非负数值，程序不会把 GP 重新归一化为和等于 1。</p>
+<p>古代 DNA 数据建议下采样至 1240K SNP 集，芯片数据可直接使用面板全部位点。模型按遗传距离自适应分箱，不同 SNP 密度的输入无需手动匹配位点密度；转换与判级均不做 MAF、HWE 或样本缺失率过滤，位点不确定性完整交给模型使用。</p>
+<p>转换器要求输入已是双等位 SNP、REF 与 ALT 均为单个碱基，且每条染色体内物理坐标不重复；若输入包含多等位位点、indel 或非单碱基等位基因、重复物理坐标，或畸形 GP，会在读完文件后抛出 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> 拒绝整个文件。请在转换前用以下命令完成过滤与去重：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>bcftools view -m2 -M2 -v snps input.vcf.gz -Ou | bcftools norm -d exact -Oz -o clean.biallelic.vcf.gz
+bcftools index -f -t clean.biallelic.vcf.gz
+</pre></div></div>
+<p>默认转换要求输入 VCF 在 1–22 号每条染色体上都有可用位点，缺任何一条都会抛出 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>。转换参数 <code class="docutils literal notranslate"><span class="pre">--vcf</span></code> 只接收单个 VCF 文件路径而不接收目录。当上游填充输出按染色体分开的 VCF 时，先合并成一个多位点文件再转换：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre># 当输入是按染色体分开的 VCF 时，先合并为同一个多位点 VCF（同一批样本按染色体拼接用 concat）
+ls chr*.vcf.gz | sort -V &gt; vcf_list.txt
+bcftools concat -f vcf_list.txt -Oz -o merged22.vcf.gz
+bcftools index -t -f merged22.vcf.gz
+</pre></div></div>
+</section>
+<section id="genetic-map-requirements">
+<h2>遗传图谱准备<a class="headerlink" href="#genetic-map-requirements" title="链接到本小节标题"></a></h2>
+<p>转换必须通过 <code class="docutils literal notranslate"><span class="pre">--map</span></code> 提供一个<strong>三列</strong>遗传图谱文件，格式为 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code>（染色体、物理位置 bp、累积遗传距离 cM）。程序本身不附带默认遗传图；图谱坐标版本必须与 VCF 一致，RISE 基准使用 GRCh37 HapMap Phase II 图谱。有表头时按列名识别，无表头时严格按 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code> 顺序解析。物理位置超出图谱范围的位点取最近端点值，写入 HDF5 时遗传距离会转为 Morgans。</p>
+<p>NCBI 官方提供的 HapMap Phase II GRCh37 压缩包可直接下载，原始文件为四列格式 <code class="docutils literal notranslate"><span class="pre">Chromosome Position(bp) Rate(cM/Mb) Map(cM)</span></code>。下载解压后执行以下命令即可生成转换器直接读取的三列合并图谱文件：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>wget -O genetic_map_HapMapII_GRCh37.tar.gz https://ftp.ncbi.nlm.nih.gov/hapmap/recombination/2011-01_phaseII_B37/genetic_map_HapMapII_GRCh37.tar.gz
+tar -xzf genetic_map_HapMapII_GRCh37.tar.gz
+for c in $(seq 1 22); do
+    awk -v c="$c" 'NR &gt; 1 &amp;&amp; NF &gt;= 4 { print c, $2, $4 }' "genetic_map_GRCh37_chr${c}.txt"
+done &gt; genetic_map_hapmap2_3col.txt
+</pre></div></div>
+</section>
+<section id="conversion-command">
+<h2>标准转换命令<a class="headerlink" href="#conversion-command" title="链接到本小节标题"></a></h2>
+<p>pip 安装后在任意目录执行转换（未 pip 安装时，在仓库根目录用 <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py convert ...</span></code> 替代 <code class="docutils literal notranslate"><span class="pre">rise-prepare convert ...</span></code>）：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_hapmap2_3col.txt --out my_data
+</pre></div></div>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">参数</th><th class="head">必填</th><th class="head">说明</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--vcf PATH</span></code></td><td>是</td><td>单个输入 VCF 文件路径，支持 <code class="docutils literal notranslate"><span class="pre">.vcf</span></code> 或 <code class="docutils literal notranslate"><span class="pre">.vcf.gz</span></code></td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--map PATH</span></code></td><td>是</td><td>三列遗传图谱文件路径 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code></td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--out DIR</span></code></td><td>是</td><td>输出 HDF5 目录；生成 <code class="docutils literal notranslate"><span class="pre">chromosome_1.h5</span></code> 至 <code class="docutils literal notranslate"><span class="pre">chromosome_22.h5</span></code></td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--chroms c1 c2 ...</span></code></td><td>否</td><td>只转换指定染色体，默认 1–22；也可按染色体分别转换到同一 <code class="docutils literal notranslate"><span class="pre">--out</span></code> 目录以生成全部 22 个文件，单独转换部分染色体的结果不能直接用于完整推理</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="training-prep">
+<h2>训练数据<a class="headerlink" href="#training-prep" title="链接到本小节标题"></a></h2>
+<p>训练使用 17 套数据版本，它们按三条路线生成而不是全部经过填充：ori-1240k 直接从模拟 VCF 提取 1240K 双等位位点；RS1、RS2 及 E5 错误版本由全基因组模拟 HDF5 抽样加错后直接写成 HDF5；只有 12 套低覆盖 LC 数据经过 reads 模拟、ATLAS 似然估计和 GLIMPSE2 填充后转为 HDF5。完整模拟流程与脚本见 <a class="reference internal" href="Training_Data.html">训练数据准备</a> 一章。</p>
+<p>训练除 HDF5 数据外还需要样本对文件 <code class="docutils literal notranslate"><span class="pre">train_pairs.npy</span></code> 和九类亲缘标签文件 <code class="docutils literal notranslate"><span class="pre">train_labels_9c.npy</span></code>。IBD 区间标签通过配置键 <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code> 指定，默认示例路径为 <code class="docutils literal notranslate"><span class="pre">ibd_intervals_h5map.npz</span></code>；该文件只在稠密 IBD 损失权重开启时读取，不使用区间标签训练时关闭对应稠密损失权重即可不读此文件。验证集按九个类别分层、以样本对为单位按 9:1 随机留出，默认留出比例 0.1、默认随机种子 42，同一对样本不会同时出现在训练集和验证集中。</p>
+</section>
+</section>
+
+            </div>
+          </div>
+
+          <footer>
+            <div class="rst-footer-buttons" role="navigation" aria-label="翻页导航">
+              <a href="Install.html" class="btn btn-neutral float-left" title="安装" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+              <a href="Run.html" class="btn btn-neutral float-right" title="运行" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+            </div>
+            <hr />
+            <div role="contentinfo">
+              <p>&copy; Copyright 2026, RISE.
+                <span class="commit">Revision <code>draft</code>.</span>
+              </p>
+            </div>
+            由 <a href="https://www.sphinx-doc.org/">Sphinx</a> 构建，使用 <a href="https://github.com/readthedocs/sphinx_rtd_theme">Read the Docs 主题</a>。
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wy-body-mask"></div>
+
+  <div class="rst-versions rst-badge" role="navigation" aria-label="Versions">
+    <div class="rst-current-version" role="button" tabindex="0" aria-expanded="false" aria-controls="version-menu-list">
+      <span class="fa fa-book" aria-hidden="true"></span> RISE
+      <span class="fa fa-code-fork" aria-hidden="true"></span> latest
+      <span class="fa fa-caret-down" aria-hidden="true"></span>
+    </div>
+    <div class="rst-other-versions" id="version-menu-list">
+      <dl>
+        <dt>版本</dt>
+        <dd><a href="index.html">latest</a></dd>
+      </dl>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>
