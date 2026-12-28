@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Install &mdash; RISE documentation</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" type="text/css" href="../assets/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/theme.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/custom.css" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side" aria-label="Main navigation">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            RISE
+          </a>
+          <div class="version">
+            latest
+          </div>
+          <div role="search">
+            <form class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+          <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Overview</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Install.html">Install</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">Data Preprocessing</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">Run</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">Output</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">Training Data</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">Notes / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">About the Lab</a></li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation">
+        <button type="button" class="fa fa-bars mobile-nav-toggle" data-toggle="wy-nav-top" aria-label="Toggle navigation menu" aria-expanded="false"></button>
+        <a href="index.html">RISE</a>
+        <a class="mobile-lang-link" href="../Install.html">中文</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Breadcrumbs">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+              <li class="breadcrumb-item active">Install</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="https://github.com/zzbonline2019/RISE" class="fa fa-github" title="View on GitHub"> Edit on GitHub</a>
+              </li>
+              <li class="wy-breadcrumbs-aside lang-aside">
+                <a class="lang-switch-link" href="../Install.html">中文</a>
+              </li>
+            </ul>
+            <hr />
+          </div>
+
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              <section id="install">
+<h1>Install<a class="headerlink" href="#install" title="Link to this heading"></a></h1>
+<p>The steps below target <strong>Linux</strong> (bash shell + Conda). We recommend installing directly from our GitHub repository with pip: <a class="reference external" href="https://github.com/zzbonline2019/RISE">https://github.com/zzbonline2019/RISE</a>. After installation, the commands <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code>, <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>, and <code class="docutils literal notranslate"><span class="pre">rise-train</span></code> are available from any directory. Alternatively, you can clone the source and run scripts from the repository root.</p>
+<section id="environment">
+<h2>Environment<a class="headerlink" href="#environment" title="Link to this heading"></a></h2>
+<p>The table below lists the exact software versions verified during development and training (reference baseline, <strong>not strict minimum lower bounds</strong>). The core requirements are a working PyTorch + CUDA installation and a <code class="docutils literal notranslate"><span class="pre">mamba-ssm</span></code> version compatible with your PyTorch and CUDA builds.</p>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">Component</th><th class="head">Verified version</th><th class="head">Requirements and purpose</th></tr></thead>
+<tbody>
+<tr class="row-even"><td>Python</td><td>3.12.13</td><td>Python 3.12 recommended (create environment with <code class="docutils literal notranslate"><span class="pre">python=3.12</span></code>)</td></tr>
+<tr class="row-odd"><td>PyTorch</td><td>2.10.0+cu130</td><td>Minimum constraint in <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> is <code class="docutils literal notranslate"><span class="pre">torch&gt;=2.0</span></code></td></tr>
+<tr class="row-even"><td>CUDA</td><td>13.0</td><td>Needed for GPU inference/training and compiling mamba kernels; must match PyTorch</td></tr>
+<tr class="row-odd"><td>cuDNN</td><td>9.15.1</td><td>GPU deep-learning runtime library</td></tr>
+<tr class="row-even"><td>mamba-ssm</td><td>2.3.1</td><td>Optional CUDA acceleration, recommended for training (<code class="docutils literal notranslate"><span class="pre">mamba-ssm&gt;=2.0</span></code> in commented <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> line)</td></tr>
+<tr class="row-odd"><td>causal-conv1d</td><td>1.6.1</td><td>Mamba dependency; <code class="docutils literal notranslate"><span class="pre">causal-conv1d&gt;=1.4.0</span></code> recommended</td></tr>
+<tr class="row-even"><td>numpy</td><td>2.4.3</td><td>Numerical arrays (minimum constraint <code class="docutils literal notranslate"><span class="pre">numpy&gt;=1.24</span></code>)</td></tr>
+<tr class="row-odd"><td>h5py</td><td>3.16.0</td><td>HDF5 input reading (minimum constraint <code class="docutils literal notranslate"><span class="pre">h5py&gt;=3.8</span></code>)</td></tr>
+<tr class="row-even"><td>tqdm</td><td>4.67.3</td><td>Progress bars (minimum constraint <code class="docutils literal notranslate"><span class="pre">tqdm&gt;=4.65</span></code>)</td></tr>
+<tr class="row-odd"><td>einops</td><td>0.8.2</td><td>Dependency of mamba-ssm</td></tr>
+</tbody>
+</table>
+</div>
+<p>The inference code directly depends on <code class="docutils literal notranslate"><span class="pre">torch</span></code>, <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">h5py</span></code>, and <code class="docutils literal notranslate"><span class="pre">tqdm</span></code>; training additionally benefits from <code class="docutils literal notranslate"><span class="pre">mamba-ssm</span></code> (and the matching <code class="docutils literal notranslate"><span class="pre">causal-conv1d</span></code>).</p>
+<section id="gpu-and-memory">
+<h3>GPU and Memory Requirements<a class="headerlink" href="#gpu-and-memory" title="Link to this heading"></a></h3>
+<p>Resource benchmarks for RISE training and inference were run on a single consumer-grade GPU, <strong>NVIDIA RTX 5070</strong> with 12 GB VRAM. Measured usage is shown below:</p>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">Workload</th><th class="head">Peak GPU memory</th><th class="head">Reference runtime</th></tr></thead>
+<tbody>
+<tr class="row-even"><td>Training</td><td>≈ 5.3 GiB</td><td>≈ 383 s per 500 pairs</td></tr>
+<tr class="row-odd"><td>Inference</td><td>≈ 1.26 GiB</td><td>≈ 0.14 s per pair (1240K sites)</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Recommended minimum VRAM</strong>: ≥ 2 GB for inference (measured peak 1.26 GiB); ≥ 8 GB for training (measured peak 5.3 GiB, leaving headroom for data loading and fragmentation).</p></li>
+<li><p>CPU-only inference is supported in principle (<code class="docutils literal notranslate"><span class="pre">--device cpu</span></code> or automatic fallback with <code class="docutils literal notranslate"><span class="pre">auto</span></code>), but whole-genome pairwise computation on CPU is very slow and not recommended for production batch analyses.</p></li>
+</ul>
+</section>
+</section>
+<section id="basic-install">
+<h2>Installation<a class="headerlink" href="#basic-install" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>conda create -n rise python=3.12
+conda activate rise
+
+# Install PyTorch (example shows the CUDA 13.0 build; choose the index-url matching your CUDA version)
+pip install torch --index-url https://download.pytorch.org/whl/cu130
+
+# Install base dependencies
+pip install numpy h5py tqdm einops
+</pre></div></div>
+<p>Once the base environment is ready, install the RISE code using either of the following options:</p>
+<p><strong>Option 1: pip install from GitHub (recommended)</strong>. Prerequisite: <code class="docutils literal notranslate"><span class="pre">git</span></code> installed on your machine (e.g., <code class="docutils literal notranslate"><span class="pre">conda install git</span></code> or your OS package manager) and access to the repository. If the repository is private, use the SSH URL from an environment with authorized access:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>pip install "git+https://github.com/zzbonline2019/RISE.git@v0.1.1"
+</pre></div></div>
+<p>After installation, three console commands are available from any directory: <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code> (data conversion), <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> (relatedness inference), and <code class="docutils literal notranslate"><span class="pre">rise-train</span></code> (training). You can also import the model in Python via <code class="docutils literal notranslate"><span class="pre">from rise_ibd import create_ibs_mamba_model</span></code>.</p>
+<p><strong>Option 2: clone and run scripts directly (no pip install required)</strong>. Run the compatibility scripts from the repository root:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>git clone https://github.com/zzbonline2019/RISE.git
+cd RISE
+pip install -r requirements.txt
+</pre></div></div>
+<p>After installing dependencies this way, run <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py</span></code>, <code class="docutils literal notranslate"><span class="pre">python inference/predict.py</span></code>, and <code class="docutils literal notranslate"><span class="pre">python train/train.py</span></code> from the repository root; they delegate to the exact same package implementation.</p>
+</section>
+<section id="mamba-extension">
+<h2>mamba-ssm Extension<a class="headerlink" href="#mamba-extension" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">mamba-ssm</span></code> contains custom CUDA kernels whose prebuilt wheels are strictly bound to <strong>PyTorch version, CUDA version, Python version, and CPU architecture</strong>, making it the most error-prone part of environment setup.</p>
+<ul class="simple">
+<li><p>Official mamba repository (with installation notes): <a class="reference external" href="https://github.com/state-spaces/mamba">https://github.com/state-spaces/mamba</a></p></li>
+<li><p>Official installation guide (README Installation section): <a class="reference external" href="https://github.com/state-spaces/mamba#installation">https://github.com/state-spaces/mamba#installation</a></p></li>
+<li><p>causal-conv1d repository: <a class="reference external" href="https://github.com/Dao-AILab/causal-conv1d">https://github.com/Dao-AILab/causal-conv1d</a></p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>pip install packaging ninja          # Required build tools when compiling from source
+pip install "causal-conv1d&gt;=1.4.0"
+pip install mamba-ssm
+</pre></div></div>
+<section id="mamba-issues">
+<h3>Common Installation Issues<a class="headerlink" href="#mamba-issues" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>No matching prebuilt wheel found</strong>: <code class="docutils literal notranslate"><span class="pre">pip install mamba-ssm</span></code> falls back to building from source, which requires a local CUDA toolkit matching PyTorch and can take more than 10 minutes (normal). Add <code class="docutils literal notranslate"><span class="pre">--no-build-isolation</span></code> to avoid an isolated build environment with a mismatched torch version:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>pip install mamba-ssm --no-build-isolation
+</pre></div></div></li>
+<li><p><strong>Installation order</strong>: install PyTorch first, then mamba-ssm. If you later upgrade torch, reinstall both mamba-ssm and causal-conv1d.</p></li>
+<li><p><strong>Verify the mamba kernel import</strong>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>python -c "from mamba_ssm.ops.selective_scan_interface import selective_scan_fn; print('ok')"
+</pre></div></div>
+<p>Printing <code class="docutils literal notranslate"><span class="pre">ok</span></code> confirms the accelerated kernel imports correctly.</p></li>
+<li><p><strong>Fallback if installation fails</strong>: the model code (<code class="docutils literal notranslate"><span class="pre">rise_ibd/model.py</span></code>) includes a pure-PyTorch step-by-step recurrence fallback. Without <code class="docutils literal notranslate"><span class="pre">mamba-ssm</span></code> the model still runs (including inference) but is significantly slower; use the fallback only for small tests. A matching <code class="docutils literal notranslate"><span class="pre">mamba-ssm</span></code> installation is strongly recommended for real training runs.</p></li>
+</ul>
+</section>
+</section>
+<section id="upgrading">
+<h2>Upgrading<a class="headerlink" href="#upgrading" title="Link to this heading"></a></h2>
+<p>To upgrade core dependencies, run:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>python -m pip install --upgrade -r requirements.txt
+</pre></div></div>
+<p>Note: if you upgrade PyTorch, also reinstall or upgrade <code class="docutils literal notranslate"><span class="pre">mamba-ssm</span></code> and <code class="docutils literal notranslate"><span class="pre">causal-conv1d</span></code> to match it.</p>
+</section>
+<section id="verification">
+<h2>Verifying the Installation<a class="headerlink" href="#verification" title="Link to this heading"></a></h2>
+<p>Run the model smoke test (uses random mock inputs and requires <strong>no data files or pre-trained weights</strong>). After pip installation it can be run from any directory; from a source-only clone without installing, run <code class="docutils literal notranslate"><span class="pre">PYTHONPATH=src python -m rise_ibd.model</span></code> in the repository root:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>python -m rise_ibd.model
+</pre></div></div>
+<p>It prints the parameter count and output shapes. The default model produced:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre>Model created successfully, total parameters: 4,928,301
+Output logits shape: torch.Size([2, 9])
+Grade head embedding shape: torch.Size([2, 64])
+</pre></div></div>
+</section>
+</section>
+            </div>
+          </div>
+
+          <footer>
+            <div class="rst-footer-buttons" role="navigation" aria-label="Footer navigation">
+              <a href="index.html" class="btn btn-neutral float-left" title="Overview" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+              <a href="Input_Preparation.html" class="btn btn-neutral float-right" title="Data Preprocessing" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+            </div>
+            <hr />
+            <div role="contentinfo">
+              <p>&copy; Copyright 2026, <span class="todo-inline">[TODO: copyright holder or laboratory name]</span>.
+                <span class="commit">Revision <code>draft</code>.</span>
+              </p>
+            </div>
+            Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+            <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+            provided by <a href="https://readthedocs.org">Read the Docs</a>.
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wy-body-mask"></div>
+
+  <div class="rst-versions rst-badge" role="navigation" aria-label="Versions">
+    <div class="rst-current-version" role="button" tabindex="0" aria-expanded="false" aria-controls="version-menu-list">
+      <span class="fa fa-book" aria-hidden="true"></span> RISE
+      <span class="fa fa-code-fork" aria-hidden="true"></span> latest
+      <span class="fa fa-caret-down" aria-hidden="true"></span>
+    </div>
+    <div class="rst-other-versions" id="version-menu-list">
+      <dl>
+        <dt>Versions</dt>
+        <dd><a href="index.html">latest</a></dd>
+      </dl>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

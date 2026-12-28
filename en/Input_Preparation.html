@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Preprocessing &mdash; RISE documentation</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" type="text/css" href="../assets/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/theme.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/custom.css" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side" aria-label="Main navigation">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            RISE
+          </a>
+          <div class="version">
+            latest
+          </div>
+          <div role="search">
+            <form class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+          <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Overview</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">Install</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Input_Preparation.html">Data Preprocessing</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">Run</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">Output</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">Training Data</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">Notes / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">About the Lab</a></li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation">
+        <button type="button" class="fa fa-bars mobile-nav-toggle" data-toggle="wy-nav-top" aria-label="Toggle navigation menu" aria-expanded="false"></button>
+        <a href="index.html">RISE</a>
+        <a class="mobile-lang-link" href="../Input_Preparation.html">中文</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Breadcrumbs">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+              <li class="breadcrumb-item active">Data Preprocessing</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="https://github.com/zzbonline2019/RISE" class="fa fa-github" title="View on GitHub"> Edit on GitHub</a>
+              </li>
+              <li class="wy-breadcrumbs-aside lang-aside">
+                <a class="lang-switch-link" href="../Input_Preparation.html">中文</a>
+              </li>
+            </ul>
+            <hr />
+          </div>
+
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              
+<section id="input-preparation">
+<h1>Data Preprocessing<a class="headerlink" href="#input-preparation" title="Link to this heading"></a></h1>
+<p>Data preprocessing converts imputed VCF files into the 22 HDF5 files used by RISE for relatedness grading and IBD profile inference. It is designed for users working with low-coverage whole-genome data imputed with GLIMPSE2 or high-density SNP array data.</p>
+
+<section id="vcf-requirements">
+<h2>Inference data<a class="headerlink" href="#vcf-requirements" title="Link to this heading"></a></h2>
+<p>RISE prefers the three genotype probability values in the VCF GP field. For low-coverage data, impute each chromosome separately with <a class="reference external" href="https://odelaneau.github.io/GLIMPSE/">GLIMPSE2</a> following the official tutorial. A VCF containing only diploid GT fields can also be converted: recognized diploid GT calls become one-hot probabilities and the script prints a notice. Hard calls do not carry per-site uncertainty, so classification performance on low-coverage data decreases accordingly. Unrecognized GT strings and missing subfields are encoded as <code class="docutils literal notranslate"><span class="pre">[1/3, 1/3, 1/3]</span></code> and kept in the data. Each GP value must contain three finite non-negative numbers, and the converter does not renormalize GP sums to 1.</p>
+<p>For ancient DNA, downsampling to the 1240K SNP set is recommended; for SNP arrays, all array sites can be used directly. Adaptive binning maps different SNP densities onto the genetic distance scale, so users do not need to match marker density beforehand. Neither conversion nor classification filters by MAF, HWE, or sample missingness, leaving site uncertainty intact for the model.</p>
+<p>The converter requires input sites to already be biallelic SNPs with single-base REF and ALT alleles and unique physical positions within each chromosome. Multiallelic sites, indels or non-single-base alleles, duplicate physical positions, or malformed GP values cause the script to raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> and reject the entire file after reading it. Clean and deduplicate input before conversion with commands such as:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>bcftools view -m2 -M2 -v snps input.vcf.gz -Ou | bcftools norm -d exact -Oz -o clean.biallelic.vcf.gz
+bcftools index -f -t clean.biallelic.vcf.gz
+</pre></div></div>
+<p>Default conversion also requires usable sites on every autosome from 1 to 22; if any chromosome is missing, it raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. The <code class="docutils literal notranslate"><span class="pre">--vcf</span></code> flag accepts a single VCF file path rather than a directory. If your imputation pipeline produces one VCF per chromosome, concatenate them into one multi-chromosome file first:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre># If input VCFs are split by chromosome, concatenate them into one multi-chromosome VCF first
+ls chr*.vcf.gz | sort -V &gt; vcf_list.txt
+bcftools concat -f vcf_list.txt -Oz -o merged22.vcf.gz
+bcftools index -t -f merged22.vcf.gz
+</pre></div></div>
+</section>
+
+<section id="genetic-map-requirements">
+<h2>Genetic map preparation<a class="headerlink" href="#genetic-map-requirements" title="Link to this heading"></a></h2>
+<p>Conversion requires <code class="docutils literal notranslate"><span class="pre">--map</span></code> pointing to a <strong>three-column</strong> genetic map file in <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code> format (chromosome, physical position in bp, cumulative genetic distance in cM). RISE does not ship a default genetic map. The map build must match the VCF build; RISE benchmarks use the GRCh37 HapMap Phase II map. With a header, columns are matched by name; without a header, columns are read in the order <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code>. Coordinates outside the map span take the nearest endpoint value, and distances are stored as Morgans in the output HDF5 files.</p>
+<p>The official NCBI HapMap Phase II GRCh37 archive is directly downloadable. Its raw files have four columns (<code class="docutils literal notranslate"><span class="pre">Chromosome Position(bp) Rate(cM/Mb) Map(cM)</span></code>), so convert them to the three-column headerless layout with the commands below:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>wget -O genetic_map_HapMapII_GRCh37.tar.gz https://ftp.ncbi.nlm.nih.gov/hapmap/recombination/2011-01_phaseII_B37/genetic_map_HapMapII_GRCh37.tar.gz
+tar -xzf genetic_map_HapMapII_GRCh37.tar.gz
+for c in $(seq 1 22); do
+    awk -v c=&quot;$c&quot; &#x27;NR &gt; 1 &amp;&amp; NF &gt;= 4 { print c, $2, $4 }&#x27; &quot;genetic_map_GRCh37_chr${c}.txt&quot;
+done &gt; genetic_map_hapmap2_3col.txt
+</pre></div></div>
+</section>
+
+<section id="conversion-command">
+<h2>Standard conversion command<a class="headerlink" href="#conversion-command" title="Link to this heading"></a></h2>
+<p>After pip installation, run the converter from any directory (without pip install, use <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py convert ...</span></code> from the repository root in place of <code class="docutils literal notranslate"><span class="pre">rise-prepare convert ...</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_hapmap2_3col.txt --out my_data
+</pre></div></div>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">Flag</th><th class="head">Required</th><th class="head">Description</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--vcf PATH</span></code></td><td>Yes</td><td>Single input VCF path, either <code class="docutils literal notranslate"><span class="pre">.vcf</span></code> or <code class="docutils literal notranslate"><span class="pre">.vcf.gz</span></code></td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--map PATH</span></code></td><td>Yes</td><td>Three-column genetic map file <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code></td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--out DIR</span></code></td><td>Yes</td><td>Output HDF5 directory; writes <code class="docutils literal notranslate"><span class="pre">chromosome_1.h5</span></code> through <code class="docutils literal notranslate"><span class="pre">chromosome_22.h5</span></code></td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--chroms c1 c2 ...</span></code></td><td>No</td><td>Convert only selected chromosomes, default 1–22. Alternatively run per chromosome into the same <code class="docutils literal notranslate"><span class="pre">--out</span></code> directory to build all 22 files; partial outputs alone cannot run full inference</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="training-prep">
+<h2>Training data<a class="headerlink" href="#training-prep" title="Link to this heading"></a></h2>
+<p>Training uses 17 dataset versions generated by three different routes rather than one shared imputation path. ori-1240k is extracted directly from simulated VCFs at 1240K biallelic sites; RS1, RS2, and their E5 counterparts are sampled and error-augmented from whole-genome simulated HDF5 and written directly as HDF5. Only the 12 low-coverage LC sets go through read simulation, ATLAS likelihood calling, and GLIMPSE2 imputation before HDF5 conversion. The full simulation workflow and scripts are in the <a class="reference internal" href="Training_Data.html">Training Data</a> chapter.</p>
+<p>Beyond HDF5 data, training needs sample pairs <code class="docutils literal notranslate"><span class="pre">train_pairs.npy</span></code> and nine-class labels <code class="docutils literal notranslate"><span class="pre">train_labels_9c.npy</span></code>. Ground-truth IBD interval labels are set by the config key <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code>, with default example path <code class="docutils literal notranslate"><span class="pre">ibd_intervals_h5map.npz</span></code>. This file is read only when dense IBD loss weights are non-zero; to train without interval labels, disable those dense loss weights and the file is not loaded. Validation is a stratified holdout by all nine classes at the sample-pair level with a 9:1 ratio, using default fraction 0.1 and default seed 42, so no pair appears in both training and validation sets.</p>
+</section>
+</section>
+
+            </div>
+          </div>
+
+          <footer>
+            <div class="rst-footer-buttons" role="navigation" aria-label="Footer navigation">
+              <a href="Install.html" class="btn btn-neutral float-left" title="Install" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+              <a href="Run.html" class="btn btn-neutral float-right" title="Run" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+            </div>
+            <hr />
+            <div role="contentinfo">
+              <p>&copy; Copyright 2026, <span class="todo-inline">[TODO: copyright holder or laboratory name]</span>.
+                <span class="commit">Revision <code>draft</code>.</span>
+              </p>
+            </div>
+            Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+            <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+            provided by <a href="https://readthedocs.org">Read the Docs</a>.
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wy-body-mask"></div>
+
+  <div class="rst-versions rst-badge" role="navigation" aria-label="Versions">
+    <div class="rst-current-version" role="button" tabindex="0" aria-expanded="false" aria-controls="version-menu-list">
+      <span class="fa fa-book" aria-hidden="true"></span> RISE
+      <span class="fa fa-code-fork" aria-hidden="true"></span> latest
+      <span class="fa fa-caret-down" aria-hidden="true"></span>
+    </div>
+    <div class="rst-other-versions" id="version-menu-list">
+      <dl>
+        <dt>Versions</dt>
+        <dd><a href="index.html">latest</a></dd>
+      </dl>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>

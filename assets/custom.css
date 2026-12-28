@@ -1,0 +1,197 @@
+/* RISE 文档站：在 sphinx_rtd_theme 原生样式之上只做必要的中文字体回退与占位标记 */
+
+body {
+  font-family: Lato, proxima-nova, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+.rst-content h1,
+.rst-content h2,
+.rst-content h3,
+.rst-content h4,
+.rst-content h5,
+.rst-content h6 {
+  font-family: "Roboto Slab", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", serif;
+}
+
+/* 表格在正文栏宽度内自适应换行，避免宽表出现内部横向滚动或被裁切 */
+.rst-content table.docutils {
+  width: 100%;
+}
+
+.wy-table-responsive table td,
+.wy-table-responsive table th,
+.rst-content table.docutils td,
+.rst-content table.docutils th {
+  white-space: normal !important;
+  vertical-align: top;
+}
+
+.rst-content table.docutils th {
+  word-break: keep-all;
+}
+
+/* 待补充信息的统一行内标记 */
+.todo-inline {
+  display: inline;
+  background: #fff4cc;
+  color: #6b4e00;
+  border: 1px solid #ecd27a;
+  border-radius: 2px;
+  padding: 0 4px;
+  font-weight: 400;
+  word-break: break-word;
+}
+
+/* 代码块中的待补充占位 */
+.todo-code {
+  background: #fff4cc;
+  color: #7a5600;
+  padding: 0 3px;
+}
+
+/* 原生提示框内边距略紧凑的列表修正 */
+.rst-content .admonition p:last-child {
+  margin-bottom: 0;
+}
+
+.rst-content .admonition ul:last-child {
+  margin-bottom: 0;
+}
+
+/* 移动端抽屉按钮：外观与原生 <i class="fa fa-bars"> 一致 */
+.wy-nav-top .mobile-nav-toggle {
+  float: left;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  padding: 0;
+  margin: 0 12px 0 0;
+  font-size: 20px;
+  line-height: 50px;
+  cursor: pointer;
+}
+
+/* 右下角版本菜单的链接区 */
+.rst-versions.rst-badge.shift-up .rst-other-versions {
+  text-align: left;
+}
+
+.rst-versions .rst-other-versions dl {
+  margin: 0;
+}
+
+.rst-versions .rst-other-versions dd {
+  margin: 0;
+  padding: 4px 0;
+}
+
+/* 搜索结果页 */
+.search-results-list,
+.rst-content .search-results-list {
+  list-style: none !important;
+  margin-left: 0 !important;
+  padding-left: 0;
+}
+
+.rst-content .search-results-list > li {
+  list-style: none !important;
+}
+
+.search-results-list > li {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.search-results-list a.search-result-title {
+  font-size: 1.15em;
+  font-weight: 700;
+  color: #2980b9;
+}
+
+.search-context {
+  margin: 6px 0 0;
+  line-height: 1.6;
+  color: #404040;
+}
+
+mark.search-hit {
+  background: #fff1a8;
+  color: inherit;
+  padding: 0 1px;
+}
+
+/* 顶部语言切换入口（与 Edit on GitHub 并列） */
+.wy-breadcrumbs li.lang-aside {
+  margin-right: 14px;
+}
+
+.wy-breadcrumbs .lang-switch-link {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid #c9d6de;
+  border-radius: 3px;
+  background: #f5f8fa;
+  color: #2980b9 !important;
+  font-size: 85%;
+  line-height: 20px;
+}
+
+.wy-breadcrumbs .lang-switch-link:hover {
+  background: #e8f2f8;
+}
+
+/* 移动端顶栏语言切换链接（桌面端由原版 CSS 隐藏整个 wy-nav-top，不显示） */
+.wy-nav-top .mobile-lang-link {
+  float: right;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 90%;
+  line-height: 50px;
+  margin-right: 4px;
+  padding: 0 8px;
+}
+
+/* 正文行内代码与长链接允许换行，避免手机端撑破布局；不影响 pre 代码块内部横滚 */
+.rst-content p code,
+.rst-content li code,
+.rst-content td code,
+.rst-content p a,
+.rst-content li a {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 键盘可访问焦点 */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #2980b9;
+  outline-offset: 2px;
+}
+
+.wy-nav-side a:focus-visible,
+.wy-side-nav-search a:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* 屏幕阅读器专用文本 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

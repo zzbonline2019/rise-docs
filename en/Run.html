@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Run &mdash; RISE documentation</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" type="text/css" href="../assets/pygments.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/theme.css" />
+  <link rel="stylesheet" type="text/css" href="../assets/custom.css" />
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side" aria-label="Main navigation">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search">
+          <a href="index.html" class="icon icon-home">
+            RISE
+          </a>
+          <div class="version">
+            latest
+          </div>
+          <div role="search">
+            <form class="wy-form" action="search.html" method="get">
+              <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+              <input type="hidden" name="check_keywords" value="yes" />
+              <input type="hidden" name="area" value="default" />
+            </form>
+          </div>
+        </div>
+        <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+          <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">Overview</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">Install</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">Data Preprocessing</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Run.html">Run</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">Output</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">Training Data</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">Notes / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">About the Lab</a></li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" aria-label="Mobile navigation">
+        <button type="button" class="fa fa-bars mobile-nav-toggle" data-toggle="wy-nav-top" aria-label="Toggle navigation menu" aria-expanded="false"></button>
+        <a href="index.html">RISE</a>
+        <a class="mobile-lang-link" href="../Run.html">中文</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Breadcrumbs">
+            <ul class="wy-breadcrumbs">
+              <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+              <li class="breadcrumb-item active">Run</li>
+              <li class="wy-breadcrumbs-aside">
+                <a href="https://github.com/zzbonline2019/RISE" class="fa fa-github" title="View on GitHub"> Edit on GitHub</a>
+              </li>
+              <li class="wy-breadcrumbs-aside lang-aside">
+                <a class="lang-switch-link" href="../Run.html">中文</a>
+              </li>
+            </ul>
+            <hr />
+          </div>
+
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div itemprop="articleBody">
+              
+<section id="run">
+<h1>Run<a class="headerlink" href="#run" title="Link to this heading"></a></h1>
+<p>This page explains how to run relatedness prediction with RISE. After pip installation, use <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> from <strong>any directory</strong>; relative paths such as <code class="docutils literal notranslate"><span class="pre">./my_data</span></code> and <code class="docutils literal notranslate"><span class="pre">./predictions.csv</span></code> are resolved against the current working directory. Without pip installation, run from the repository root by replacing <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> with <code class="docutils literal notranslate"><span class="pre">python inference/predict.py</span></code> and <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code> with <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py</span></code>.</p>
+
+<section id="pre-trained-weights">
+<h2>Pre-trained Weights<a class="headerlink" href="#pre-trained-weights" title="Link to this heading"></a></h2>
+<p>The released weights file is <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code>, bundled inside the package at <code class="docutils literal notranslate"><span class="pre">rise_ibd/weights/RISE.pth</span></code> (source repository path: <a class="reference external" href="https://github.com/zzbonline2019/RISE/blob/v0.1.1/src/rise_ibd/weights/RISE.pth">src/rise_ibd/weights/RISE.pth</a>). It is a <strong>bare <code class="docutils literal notranslate"><span class="pre">state_dict</span></code></strong> (a mapping from parameter names to tensors), loaded with <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> and <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code>. When <code class="docutils literal notranslate"><span class="pre">--weights</span></code> is not given, <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> automatically loads this bundled weight file from any working directory.</p>
+<p>SHA-256 checksum: <code class="docutils literal notranslate"><span class="pre">7e7a7a54da54d465fa0f27ce66c3a2e2d82557618674caddf1871adf529a7cfd</span></code>. Pass <code class="docutils literal notranslate"><span class="pre">--weights PATH</span></code> to use different weights instead of the bundled file.</p>
+<div class="admonition warning"><p class="admonition-title">Checkpoint format mismatch</p><p><code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> does not unwrap full training checkpoints produced by the training script (<code class="docutils literal notranslate"><span class="pre">train/train.py</span></code>). To load your own <code class="docutils literal notranslate"><span class="pre">checkpoint_best.pth.tar</span></code>, first extract its <code class="docutils literal notranslate"><span class="pre">model_state_dict</span></code> into a bare <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> file with the snippet below, then pass it via <code class="docutils literal notranslate"><span class="pre">--weights</span></code>:</p><div class="highlight-python notranslate"><div class="highlight"><pre>import torch
+ckpt = torch.load(&#x27;checkpoints/rise/checkpoint_best.pth.tar&#x27;, map_location=&#x27;cpu&#x27;, weights_only=False)
+torch.save(ckpt[&#x27;model_state_dict&#x27;], &#x27;my_weights.pth&#x27;)
+</pre></div></div><p>Then specify the file with <code class="docutils literal notranslate"><span class="pre">--weights my_weights.pth</span></code>. Also, the inference command builds the model with default structural settings (9 classes, channel width 256, etc.); custom structural dimensions used during training require matching adjustments in model construction.</p></div>
+</section>
+
+<section id="bash-run">
+<h2>Running via Bash<a class="headerlink" href="#bash-run" title="Link to this heading"></a></h2>
+<p><strong>Step 1: Convert VCF + genetic map to HDF5 (once)</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf in.vcf.gz --map genetic_map.txt --out my_data
+</pre></div></div>
+
+<p><strong>Step 2: Run inference</strong>. The three pair-selection flags <code class="docutils literal notranslate"><span class="pre">--pair</span></code>, <code class="docutils literal notranslate"><span class="pre">--pairs</span></code>, and <code class="docutils literal notranslate"><span class="pre">--all</span></code> are mutually exclusive, and exactly one is required:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre># Mode A: read multiple sample pairs from a file
+rise-infer --data my_data --pairs pairs.txt
+
+# Mode B: specify one single pair
+rise-infer --data my_data --pair SAMPLE_A SAMPLE_B
+
+# Mode C: all unordered pairs (no self-pairs)
+rise-infer --data my_data --all --out predictions.csv
+
+# Common optional flags: larger GPU batch size, explicit device, and per-bin IBD posterior export
+rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense-out ibd_post/
+</pre></div></div>
+
+<p>Full parameter reference (names and defaults match the inference module):</p>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">Flag</th><th class="head">Default</th><th class="head">Description</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--data DIR</span></code></td><td><code class="docutils literal notranslate"><span class="pre">./my_data</span></code></td><td>HDF5 directory (relative paths resolved from the current working directory)</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--weights PATH</span></code></td><td>Bundled <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code></td><td>Model weights file; must be a bare <code class="docutils literal notranslate"><span class="pre">state_dict</span></code></td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--pairs FILE</span></code></td><td>(one of three, required)</td><td>Sample-pair list file, two names per line (whitespace or comma separated)</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--pair A B</span></code></td><td>(one of three)</td><td>Predict a single specified pair</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--all</span></code></td><td>(one of three)</td><td>All unordered sample pairs in the dataset (<code class="docutils literal notranslate"><span class="pre">n*(n-1)/2</span></code> pairs, no self-pairs)</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--out PATH</span></code></td><td><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></td><td>Output CSV path for relatedness predictions</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--device</span></code></td><td><code class="docutils literal notranslate"><span class="pre">auto</span></code></td><td>Compute device: <code class="docutils literal notranslate"><span class="pre">auto</span></code> (CUDA if available else CPU), <code class="docutils literal notranslate"><span class="pre">cpu</span></code>, or <code class="docutils literal notranslate"><span class="pre">cuda</span></code></td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--batch-size N</span></code></td><td><code class="docutils literal notranslate"><span class="pre">1</span></code></td><td>Pairs per forward pass (can be increased on GPU; note the hyphen in the flag name). Pairs in one batch come from one HDF5 directory and share site count <code class="docutils literal notranslate"><span class="pre">L_c</span></code></td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--dense-out DIR</span></code></td><td>Empty string (disabled)</td><td>Export directory for per-pair IBD posterior NPZ files</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p>Before inference starts, all requested sample IDs are checked in one pass; missing names are reported together in a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
+<li><p>Progress is printed during execution and the output CSV path is printed at the end. When <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code> is set, the posterior export directory is printed as well.</p></li>
+</ul>
+</section>
+
+<section id="python-run">
+<h2>Running via Python<a class="headerlink" href="#python-run" title="Link to this heading"></a></h2>
+<p>After pip installation, you can also construct and load the model directly in your own Python code; weights are bundled with the package:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre>from pathlib import Path
+import torch
+import rise_ibd
+from rise_ibd import create_ibs_mamba_model
+
+model = create_ibs_mamba_model()
+weights_path = Path(rise_ibd.__file__).resolve().parent / &quot;weights&quot; / &quot;RISE.pth&quot;
+model.load_state_dict(torch.load(weights_path, map_location=&quot;cpu&quot;, weights_only=True))
+model.eval()
+</pre></div></div>
+</section>
+
+<section id="runtime-resources">
+<h2>Batching and Memory<a class="headerlink" href="#runtime-resources" title="Link to this heading"></a></h2>
+<p>With <code class="docutils literal notranslate"><span class="pre">--all</span></code>, the number of pairs grows as <code class="docutils literal notranslate"><span class="pre">n(n-1)/2</span></code> — for example, 1,000 samples yield about 500,000 pairs. All result rows are collected in memory and written once at the end, so split very large cohorts into batches of pair lists. When GPU memory allows, increase <code class="docutils literal notranslate"><span class="pre">--batch-size</span></code> to improve throughput; reference peak GPU memory on a 12 GB consumer GPU is about 1.26 GiB (near small-batch settings; larger batches increase memory use accordingly).</p>
+</section>
+</section>
+
+            </div>
+          </div>
+
+          <footer>
+            <div class="rst-footer-buttons" role="navigation" aria-label="Footer navigation">
+              <a href="Input_Preparation.html" class="btn btn-neutral float-left" title="Data Preprocessing" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+              <a href="Output.html" class="btn btn-neutral float-right" title="Output" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+            </div>
+            <hr />
+            <div role="contentinfo">
+              <p>&copy; Copyright 2026, <span class="todo-inline">[TODO: copyright holder or laboratory name]</span>.
+                <span class="commit">Revision <code>draft</code>.</span>
+              </p>
+            </div>
+            Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+            <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+            provided by <a href="https://readthedocs.org">Read the Docs</a>.
+          </footer>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wy-body-mask"></div>
+
+  <div class="rst-versions rst-badge" role="navigation" aria-label="Versions">
+    <div class="rst-current-version" role="button" tabindex="0" aria-expanded="false" aria-controls="version-menu-list">
+      <span class="fa fa-book" aria-hidden="true"></span> RISE
+      <span class="fa fa-code-fork" aria-hidden="true"></span> latest
+      <span class="fa fa-caret-down" aria-hidden="true"></span>
+    </div>
+    <div class="rst-other-versions" id="version-menu-list">
+      <dl>
+        <dt>Versions</dt>
+        <dd><a href="index.html">latest</a></dd>
+      </dl>
+    </div>
+  </div>
+
+  <script src="../assets/app.js"></script>
+</body>
+</html>
